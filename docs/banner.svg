@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="SANABI on Android, unofficial fan port">
+  <defs><linearGradient id="bg" x1="0" x2="1"><stop offset="0" stop-color="#0b0d14"/><stop offset="1" stop-color="#1d1430"/></linearGradient></defs>
+  <rect width="1200" height="320" rx="14" fill="url(#bg)"/>
+  <rect x="60" y="70" width="10" height="180" fill="#3fe0d0"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="100" y="150" font-size="76" font-weight="700" letter-spacing="6" fill="#f2f2f2">SANABI</text>
+    <text x="102" y="203" font-size="36" letter-spacing="3" fill="#3fe0d0">on Android</text>
+    <text x="102" y="245" font-size="22" fill="#a9adb5">Unofficial fan port. Bring your own Steam copy.</text>
+  </g>
+  <g fill="none" stroke="#a9adb5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="740" y="60" width="400" height="200" rx="28"/>
+    <circle cx="815" cy="195" r="34"/>
+    <circle cx="1000" cy="150" r="34" stroke="#3fe0d0"/>
+    <path d="M1006 134v22a10 10 0 0 1-20 0v-5" stroke="#3fe0d0"/><circle cx="1006" cy="130" r="4" stroke="#3fe0d0"/>
+    <circle cx="1088" cy="200" r="32"/><path d="M1088 214v-28m-11 11 11-11 11 11"/>
+    <circle cx="1018" cy="222" r="21"/><path d="M1008 222h20m-7-7 7 7-7 7"/>
+  </g>
+  <circle cx="815" cy="195" r="14" fill="#a9adb5"/>
+</svg>

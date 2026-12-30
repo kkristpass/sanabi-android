@@ -1,0 +1,8 @@
+*.apk
+*.bin
+*.bundle
+*.keystore
+*.jks
+*.data
+*.log
+__pycache__/

@@ -1,0 +1,10 @@
+SANABI is made by WONDER POTION. All rights to the game belong to its owners. This Android port is an unofficial, free fan project.
+
+Made with Unity. Unity is a trademark of Unity Technologies. Unity packages (Universal Render Pipeline, Visual Effect Graph, TextMesh Pro, Timeline, Cinemachine, Input System, Addressables, Burst and others) are copyright Unity Technologies, under the Unity Companion License.
+
+The program of the game also uses these parts, chosen by its developer. They belong to their authors and keep their own licences:
+- MIT License: UniTask, UniRx, Json.NET (Newtonsoft.Json), BakingSheet, Facepunch.Steamworks, SerializeReferenceExtensions (MackySoft), .NET runtime libraries
+- Apache License 2.0: Google APIs client library for .NET, Odin Serializer
+- Commercial: Rewired (Guavaman Enterprises), DOTween Pro (Demigiant), SRDebugger (Stompy Robot), Paradox Notion framework
+
+The texts of the MIT License and the Apache License 2.0 are at opensource.org/license/mit and apache.org/licenses/LICENSE-2.0
