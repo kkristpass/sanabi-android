@@ -236,11 +236,15 @@ public class PortInput : MonoBehaviour
 		return !own || !p.hidden;
 	}
 
-	private static bool OnlyPressed(Finger f) => f.flick && f.home && !f.moved && !f.spent && !f.fired && PortControls.Hook == PortControls.HookWay.Flick;
+	// "Aim, then lift": a short tap does the same, but the hook then holds as after aiming (dash, jump or another tap lets go).
+	private static bool OnlyPressed(Finger f) => f.flick && f.home && !f.moved && !f.spent && !f.fired && PortControls.Hook != PortControls.HookWay.Tap;
+
+	private const float TapTime = 0.3f;
 
 	private static void Press(Finger f)
 	{
-		f.spent = latched = byPress = true;
+		f.spent = latched = true;
+		byPress = PortControls.Hook == PortControls.HookWay.Flick;
 		latchFrom = Time.unscaledTime;
 	}
 
@@ -281,7 +285,10 @@ public class PortInput : MonoBehaviour
 		}
 		if (OnlyPressed(f))
 		{
-			Press(f);
+			if (PortControls.Hook == PortControls.HookWay.Flick || Time.unscaledTime - f.began < TapTime)
+			{
+				Press(f);
+			}
 			return;
 		}
 		if (f.flick && !f.fired && f.aimed > 1 && PortControls.Hook == PortControls.HookWay.Lift)
@@ -395,7 +402,7 @@ public class PortInput : MonoBehaviour
 		if (push < PortControls.AimFrom)
 		{
 			f.aimed = 0;
-			if (OnlyPressed(f) && Time.unscaledTime - f.began > PressTime)
+			if (PortControls.Hook == PortControls.HookWay.Flick && OnlyPressed(f) && Time.unscaledTime - f.began > PressTime)
 			{
 				Press(f);
 			}

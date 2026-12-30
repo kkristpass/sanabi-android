@@ -231,7 +231,7 @@ public final class LauncherActivity extends Activity {
         text("Controls", 17, Color.WHITE);
         final ControlSettings c = new ControlSettings(getExternalFilesDir(null));
         choice("Hook", new String[] {"B: Aim, then lift", "A: Flick", "Tap"}, c.way(),
-                "B: aim with the hook button and lift your thumb to fire. A: push the hook button to fire, or just press it to follow the line. Tap: touch the place itself.",
+                "B: aim with the hook button and lift your thumb to fire, or just tap it to follow the line. A: push the hook button to fire, or just press it to follow the line. Tap: touch the place itself.",
                 new Pick() { @Override public void at(int i) { c.way(i); try { c.save(); } catch (IOException e) { Log.e(TAG, "controls", e); message("The controls could not be saved. Check that your phone has free space."); } } });
         button("Edit touch buttons", false, new Runnable() { @Override public void run() { startActivity(new Intent(LauncherActivity.this, TouchEditorActivity.class)); } });
         button("Gamepad buttons", false, new Runnable() { @Override public void run() { go(4); } });

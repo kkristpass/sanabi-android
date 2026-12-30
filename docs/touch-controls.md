@@ -3,14 +3,14 @@
 | Button | What it does |
 |---|---|
 | Left stick | Walk, climb, swing |
-| Hook | Drag to aim, lift your thumb to fire. Press without dragging to follow the suggested line |
+| Hook | Drag to aim, lift your thumb to fire. A quick tap fires along the line the game suggests. Tap again to let go |
 | Jump (two buttons) | Jump. While hooked: a short press lets go, holding reels you in |
 | Dash | Dash. While hooked: a short press lets go, holding keeps you hooked |
 | Hand | Use, talk |
 | Lightning | Special action |
 | Page, pause | Reports, menu |
 
-Aiming for 0.22 seconds starts slow motion.
+Aiming for 0.22 seconds starts slow motion. The aim help is the game's own, as strong as with a gamepad.
 
 In the DLC the hook becomes the gun, and the other buttons become sword, burst and heal.
 
