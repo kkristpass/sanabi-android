@@ -31,6 +31,6 @@ Made for SANABI **1.3.53** (Steam build 21675470, Windows).
 
 ## Known gaps
 
-- No Snapdragon phone is tested yet. Your own Turnip driver: the option is there, but nobody has tested it with a real driver
+- No Snapdragon phone is tested yet. Your own Turnip driver: the option is there, but nobody has tested it with a real driver. On the Pixel the phone's own driver was loaded the same way, with the same picture and speed
 - Phones with less than 8 GB of memory are not tested. The game needs a lot of memory
 - Steam achievements and cloud saves do not work
