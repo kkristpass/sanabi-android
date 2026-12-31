@@ -283,14 +283,14 @@ public class PortInput : MonoBehaviour
 	// The DLC's gun is held until then after a short press.
 	private static float gunUntil;
 
-	private const float ShortPress = 0.25f;
+	private const float ShortPress = 0.25f, ShortDash = 0.35f;
 
 	private static void Lifted(Finger f)
 	{
 		// "Aim, then lift": dash or jump pressed shortly while hooked lets the hook go (dash after its push); held longer the hook stays (jump reels in)
 		if (f.pad >= 0)
 		{
-			if ((Pads[f.pad].key == KeyCode.LeftShift || Pads[f.pad].key == KeyCode.Space) && f.padHooked && latched && PortControls.Hook == PortControls.HookWay.Lift && Time.unscaledTime - f.padFrom < ShortPress)
+			if ((Pads[f.pad].key == KeyCode.LeftShift || Pads[f.pad].key == KeyCode.Space) && f.padHooked && latched && PortControls.Hook == PortControls.HookWay.Lift && Time.unscaledTime - f.padFrom < (Pads[f.pad].key == KeyCode.LeftShift ? ShortDash : ShortPress))
 			{
 				latched = false;
 			}
