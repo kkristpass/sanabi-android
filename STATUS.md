@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-31
 
+Made for SANABI **1.3.53** (Steam build 21675470, Windows).
+
 ## Tested phones
 
 | Phone | Android | GPU | Result |

@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/banner.svg" alt="SANABI on Android, unofficial fan port" width="100%"></p>
 
 <p align="center">
-  <img alt="Needs SANABI from Steam" src="https://img.shields.io/badge/needs-Steam%20version-2b2f36">
+  <img alt="Needs SANABI 1.3.53 from Steam" src="https://img.shields.io/badge/needs-Steam%20version%201.3.53-2b2f36">
   <img alt="Android 10 or newer" src="https://img.shields.io/badge/Android-10%20or%20newer-2b2f36">
   <img alt="64-bit phones" src="https://img.shields.io/badge/phone-64--bit-2b2f36">
   <img alt="Free, no ads" src="https://img.shields.io/badge/free-no%20ads-2b2f36">
@@ -31,15 +31,27 @@
 
 ## What you need
 
-- **Game:** SANABI for Windows from Steam, the current version, without mods. The app checks the files and says so if they do not fit
+- **Game:** SANABI for Windows from Steam, **version 1.3.53** (Steam build 21675470), without mods
 - **Phone:** 64-bit, Android 10 or newer, with 8 GB of memory. Phones with less are not tested
 - **Free space:** about 8 GB while converting, about 4 GB afterwards
+
+### Which game version?
+
+| | Needed |
+|---|---|
+| Game version | **1.3.53**, shown in the bottom right corner of the title menu |
+| Steam build ID | **21675470** |
+| Platform | Windows |
+| Mods | None |
+| Spin-off *A Haunted Day* | Nothing extra to download: its files come with the game |
+
+Let Steam update the game before you copy the files. Other versions do not work: the app checks the files and tells you if they do not fit. If Steam gets a newer version than 1.3.53, the app needs an update first.
 
 So far the app is tested on **one phone, a Google Pixel 9a**.
 
 ## Install
 
-1. **Find the game on your PC.** In Steam, right-click SANABI, then **Manage** and **Browse local files**.
+1. **Find the game on your PC.** Check that it is version 1.3.53. In Steam, right-click SANABI, then **Manage** and **Browse local files**.
 2. **Copy the whole folder `SNB_Data`** to your phone, into a new folder such as `Documents/SANABI`. Android does not let apps open the `Download` folder itself.
 3. **Install the APK** and open the app.
 4. Tap **Choose game folder**, choose that folder and wait for the conversion.
