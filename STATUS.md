@@ -17,13 +17,13 @@ Made for SANABI **1.3.53** (Steam build 21675470, Windows).
 - Xbox controller
 - 0.4.0, the app without the game's pictures: converts the PC files, starts the game and plays the first levels
 - 0.4.0: tapping in the pause menu and opening the settings
+- Menus on a wide screen: text and frames in place, background up to both sides
+- No touch buttons while the game starts; a tap anywhere goes on
 - Reloading a rain level six times without getting slower
 
 ## Checked on a PC, not yet on a phone
 
 - The conversion in numbers: 9,085 of 9,105 program files are equal to the original, the other 20 have pictures in the phone's format
-- Menus on a wide screen: text and frames in place, background up to both sides
-- No touch buttons while the game starts; a tap anywhere goes on
 - Choosing a driver file: wrong, damaged and 32-bit files are refused
 - All story and DLC levels start and show their picture. Nobody has played them all through
 - Wide picture in the 68 levels to play in. Story paintings and a few small rooms keep 16:9, because their pictures end there
