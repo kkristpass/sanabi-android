@@ -30,7 +30,7 @@ public class PortWide : MonoBehaviour
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 	private static void Begin()
 	{
-		if (Application.isEditor && System.Environment.GetEnvironmentVariable("PORT_WIDE") == null)
+		if (Application.isEditor && System.Environment.GetEnvironmentVariable("PORT_WIDE") == null && System.Environment.GetEnvironmentVariable("PORT_PHONE") == null)
 		{
 			return;
 		}

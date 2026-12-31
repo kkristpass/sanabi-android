@@ -53,7 +53,29 @@ public class PortInput : MonoBehaviour
 
 	// SLOW is only the DLC's gun: slow motion comes from holding the hook stick between aiming and firing.
 	// In a menu only the way back is left (PortMenu).
-	private static bool Shown(int i) => PortMenu.Page != null ? Pads[i].key == KeyCode.Escape && PortMenu.CanGoBack : (Pads[i].key != KeyCode.Mouse1 || Dlc && !PortControls.Flick) && (!PortControls.Touch(Pads[i].id, out PortControls.Place p) || !p.hidden);
+	private static bool Shown(int i) => Starting ? false : PortMenu.Page != null ? Pads[i].key == KeyCode.Escape && PortMenu.CanGoBack : (Pads[i].key != KeyCode.Mouse1 || Dlc && !PortControls.Flick) && (!PortControls.Touch(Pads[i].id, out PortControls.Place p) || !p.hidden);
+
+	private static int startFrame = -1;
+
+	private static bool starting;
+
+	// The game starts, or its title comes up: nobody is there to play with, so no buttons. A touch anywhere is then the "any key" the title waits for.
+	public static bool Starting
+	{
+		get
+		{
+			if (startFrame != Time.frameCount)
+			{
+				startFrame = Time.frameCount;
+				starting = PortMenu.Page == null && PlayerBase.DefaultPlayer == null && PlayerBase.DlcPlayer == null
+					&& (UnityEngine.SceneManagement.SceneManager.GetSceneByName("MainScene").isLoaded || !began);
+				began |= PlayerBase.DefaultPlayer != null || PlayerBase.DlcPlayer != null;
+			}
+			return starting;
+		}
+	}
+
+	private static bool began;
 
 	// One finger: what it was put on stays its job until it is lifted.
 	private class Finger
@@ -454,7 +476,7 @@ public class PortInput : MonoBehaviour
 		{
 			Fingers[id] = f = new Finger { start = at };
 			f.pad = PadAt(at, 1.25f);
-			f.menu = f.pad < 0 && PortMenu.Page != null;
+			f.menu = f.pad < 0 && (PortMenu.Page != null || Starting);
 			f.stick = f.pad < 0 && !f.menu && WalkSide(at) && !(playing && PortControls.Flick && (at - HookHome).magnitude < Screen.height * PortControls.StickSize);
 			f.flick = f.pad < 0 && !f.menu && !f.stick && playing && PortControls.Flick;
 			f.home = f.flick && (at - HookHome).magnitude < Screen.height * Mathf.Max(PortControls.StickSize, 0.1f) * 1.15f;
@@ -616,12 +638,20 @@ public class PortInput : MonoBehaviour
 			}
 		}
 		touchAim = walkAim = Vector2.zero;
+		if (PortMenu.Page != null)
+		{
+			PortPage.Fit(PortMenu.Page);
+		}
 		if (Touching)
 		{
 			playing = PortMenu.Page == null && Playing;
 			Touches();
 			if (Fingers.Count > 0)
 			{
+				if (Starting)
+				{
+					now.Add(KeyCode.Space);
+				}
 				PortPad.Active = false;
 			}
 		}
@@ -678,7 +708,7 @@ public class PortInput : MonoBehaviour
 				aiming |= f.fired;
 			}
 		}
-		if (Drawn("MOVE", out float a) && PortMenu.Page == null)
+		if (Drawn("MOVE", out float a) && PortMenu.Page == null && !Starting)
 		{
 			Circle(false, c, k, 0.22f * a, Color.black);
 			Circle(true, c, k, 0.45f * a, Color.white);
