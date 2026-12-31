@@ -6,3 +6,5 @@
 *.data
 *.log
 __pycache__/
+*.p12
+password.txt

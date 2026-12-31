@@ -48,6 +48,8 @@ with zipfile.ZipFile(un,'w') as o:
     for k,v in A.items(): add(k,v)
 if os.path.exists(out): os.remove(out)
 run(T+'zipalign.exe','-p','4',un,out)
-run(JH+'/bin/java.exe','-jar',T+'lib/apksigner.jar','sign','--ks',os.path.expanduser('~/.android/debug.keystore'),'--ks-pass','pass:android',out)
+# the app for players has its own key, which is kept outside this folder (SANABI_KEY: folder with sanabi-release.p12 and password.txt)
+KEY=os.environ.get('SANABI_KEY',os.path.expanduser('~/sanabi-signing-key')); SIGN=['--ks',KEY+'/sanabi-release.p12','--ks-key-alias','sanabi','--ks-pass','file:'+KEY+'/password.txt'] if REL else ['--ks',os.path.expanduser('~/.android/debug.keystore'),'--ks-pass','pass:android']
+run(JH+'/bin/java.exe','-jar',T+'lib/apksigner.jar','sign',*SIGN,out)
 run(JH+'/bin/java.exe','-jar',T+'lib/apksigner.jar','verify',out)
 print('build id',bid,'| left out',left,'|',os.path.getsize(out)//1000,'KB'); print(run(T+'aapt.exe','dump','badging',out)[:600])
