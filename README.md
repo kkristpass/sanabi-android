@@ -10,6 +10,7 @@
 <h3 align="center">Play your own PC copy of SANABI on your Android phone</h3>
 
 <p align="center">
+  <a href="../../releases">Download</a> &nbsp;·&nbsp;
   <a href="STATUS.md">What works</a> &nbsp;·&nbsp;
   <a href="docs/touch-controls.md">Touch controls</a>
 </p>
@@ -54,7 +55,7 @@ So far the app is tested on **one phone, a Google Pixel 9a**.
 
 1. **Find the game on your PC.** Check that it is version 1.3.53. In Steam, right-click SANABI, then **Manage** and **Browse local files**.
 2. **Copy the whole folder `SNB_Data`** to your phone, into a new folder such as `Documents/SANABI`. Android does not let apps open the `Download` folder itself.
-3. **Install the APK** and open the app.
+3. **Download the APK** from the [releases page](../../releases), install it and open the app.
 4. Tap **Choose game folder**, choose that folder and wait for the conversion.
 5. Tap **Play**.
 
