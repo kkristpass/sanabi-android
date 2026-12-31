@@ -12,12 +12,16 @@ def run(*a):
 shutil.rmtree(O,True); [os.makedirs(O+d) for d in ('/classes','/dex')]
 z=zipfile.ZipFile(apk); bid=re.search(r'"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})"',run(T+'aapt.exe','dump','xmltree',apk,'AndroidManifest.xml'))[1]
 src=glob.glob(H+'/src/**/*.java',recursive=True)+glob.glob(H+'/../java/**/*.java',recursive=True)
-run(JH+'/bin/javac.exe','-encoding','UTF-8','-nowarn','-source','8','-target','8','-bootclasspath',JAR,'-d',O+'/classes',*src)
+UC=P+'/Variations/il2cpp/Release/Classes/classes.jar'; os.makedirs(O+'/unity'); run(JH+'/bin/javac.exe','-encoding','UTF-8','-nowarn','-source','8','-target','8','-bootclasspath',JAR,'-cp',UC,'-d',O+'/unity',P+'/Source/com/unity3d/player/UnityPlayerActivity.java')
+run(JH+'/bin/javac.exe','-encoding','UTF-8','-nowarn','-source','8','-target','8','-bootclasspath',JAR,'-cp',UC+';'+O+'/unity','-d',O+'/classes',*src)
+# the player's own graphics driver on Snapdragon phones
+NATIVE=['libhook_impl.so','libmain_hook.so','libportdriver.so']; r=subprocess.run(['C:/Program Files/Git/bin/bash.exe',H+'/../native/build.sh',os.path.abspath(O).replace('\\','/')+'/native'],capture_output=True,text=True)
+if r.returncode: sys.exit('FAILED native\n'+r.stdout[-2000:]+r.stderr[-3000:])
 run(JH+'/bin/java.exe','-cp',T+'lib/d8.jar','com.android.tools.r8.D8','--release','--min-api','29','--lib',JAR,'--output',O+'/dex',*glob.glob(O+'/classes/**/*.class',recursive=True))
 m=open(H+'/AndroidManifest.xml',encoding='utf-8').read().replace('@BUILD_ID@',bid).replace('@PACKAGE@',PACKAGE).replace('@DEV@\n','').replace('@DEBUG@','' if REL else ' android:debuggable="true"'); assert '@' not in re.sub(r'"@[^"]*"','',m); 
 if TEST:
     f=re.search(r'\s*<intent-filter>.*?</intent-filter>',m,re.S)[0]; m=re.sub(r'<!-- own process.*?(?=<!-- the same settings as)','',m,flags=re.S)
-    m=m.replace('android:exported="false">\n            <meta-data android:name="unityplayer','android:exported="true" android:label="SANABI controls">'+f+'\n            <meta-data android:name="unityplayer').replace('local.sanabiport.game','local.sanabiport.controls.game'); assert m.count('<intent-filter>')==1 and 'LauncherActivity' not in m
+    m=m.replace('android:exported="false">\n            <meta-data android:name="unityplayer','android:exported="true" android:label="SANABI controls">'+f+'\n            <meta-data android:name="unityplayer',1).replace('android:exported="false"','android:exported="true"').replace('local.sanabiport.game','local.sanabiport.controls.game'); assert m.count('<intent-filter>')==1 and 'LauncherActivity' not in m
 open(O+'/AndroidManifest.xml','w',encoding='utf-8').write(m)
 run(T+'aapt2.exe','compile','--dir',H+'/res','-o',O+'/res.zip')
 run(T+'aapt2.exe','link','-o',O+'/base.apk','-I',JAR,'--manifest',O+'/AndroidManifest.xml','--version-code',str(VERSION),'--version-name',NAME,'--min-sdk-version','29','--target-sdk-version','30',*([] if REL else ['--debug-mode']),O+'/res.zip')
@@ -39,6 +43,7 @@ with zipfile.ZipFile(un,'w') as o:
         elif not TEST and f.startswith('assets/bin/Data/') and not f.startswith(M) and f[16:] not in KEEP: pass
         elif f.startswith('lib/') or f.startswith('assets/bin/'): add(f,z.read(i),i.compress_type==zipfile.ZIP_STORED)
         elif not f.startswith(('assets/aa/','META-INF/','res/')) and f not in('AndroidManifest.xml','resources.arsc'): left.append(f)
+    for f in NATIVE: assert 'lib/arm64-v8a/'+f not in z.namelist(); add('lib/arm64-v8a/'+f,open(O+'/native/'+f,'rb').read())
     d=os.listdir(O+'/dex'); assert d==['classes.dex'],d; add('classes%d.dex'%(n+1),open(O+'/dex/classes.dex','rb').read())
     for k,v in A.items(): add(k,v)
 if os.path.exists(out): os.remove(out)

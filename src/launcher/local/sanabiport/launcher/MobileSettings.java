@@ -17,6 +17,8 @@ final class MobileSettings {
     boolean fps, potato;
     /** Picture as wide as the phone instead of 16:9 (PortWide.cs). */
     boolean wide = true;
+    /** Use the driver file the player chose (Snapdragon phones). */
+    boolean driver;
 
     private final File file;
 
@@ -37,6 +39,7 @@ final class MobileSettings {
         else if (key.equals("limit")) limit = known(LIMITS, v);
         else if (key.equals("fps")) fps = v.equals("true");
         else if (key.equals("potato")) potato = v.equals("true");
+        else if (key.equals("driver")) driver = v.equals("true");
         else if (key.equals("wide")) wide = !v.equals("false");
     }
 
@@ -51,8 +54,8 @@ final class MobileSettings {
         if (!t.renameTo(file)) { file.delete(); if (!t.renameTo(file)) throw new IOException("cannot save the settings"); }
     }
 
-    String text() { return "graphics=" + graphics + "\nlines=" + lines + "\nlimit=" + limit + "\nfps=" + fps + "\npotato=" + potato + "\nwide=" + wide + "\n"; }
+    String text() { return "graphics=" + graphics + "\nlines=" + lines + "\nlimit=" + limit + "\nfps=" + fps + "\npotato=" + potato + "\nwide=" + wide + "\ndriver=" + driver + "\n"; }
 
     /** Start option of Unity, or null for its own choice (Vulkan, and OpenGL ES where Vulkan does not work). */
-    String unityArguments() { return graphics.equals("vulkan") ? "-force-vulkan" : graphics.equals("gles") ? "-force-gles" : null; }
+    String unityArguments() { return driver || graphics.equals("vulkan") ? "-force-vulkan" : graphics.equals("gles") ? "-force-gles" : null; }
 }

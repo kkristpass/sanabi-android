@@ -26,6 +26,7 @@
 - **Wide picture** that fills the screen of long phones, or the original 16:9
 - **No FPS cap:** as fast as your screen can show, or a limit of 90, 60 or 30
 - **Settings for your phone:** resolution, potato mode, FPS display, Vulkan or OpenGL ES
+- **Snapdragon phones:** choose your own Turnip graphics driver (experimental, off by default)
 - **Save games:** export and import them, also from the PC version
 - **Private:** no ads, no internet access. Your PC files are only read, never changed
 
@@ -69,6 +70,7 @@ You can delete the copied PC files afterwards. Some updates need them again.
 | `src/launcher` | The app's start screen: finds the game files, converts them, starts the game |
 | `src/converter` | The converter: reads Unity 2019.4 packs, changes picture formats, copies the rest as it is |
 | `src/pack` | `recipe.py` lists where the program's pictures are in the PC files, so the app does not have to contain them; `pack_launcher.py` packs the app |
+| `src/driver` | Loads the player's own Vulkan driver, with [libadrenotools](https://github.com/bylaws/libadrenotools) |
 | `src/touch` | Touch and gamepad controls, icons, wide picture, settings and speed fixes |
 
 The code is here to read and reuse. It does not build into a game by itself: it refers to parts of the game that are not included.

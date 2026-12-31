@@ -37,7 +37,7 @@ import java.util.List;
 /** The only screen of the launcher: choose the PC game, convert it, play. */
 public final class LauncherActivity extends Activity {
     static final String TAG = "SanabiLauncher";
-    private static final int PICK = 1, SAVE = 2, EXPORT = 3, IMPORT = 4;
+    private static final int PICK = 1, SAVE = 2, EXPORT = 3, IMPORT = 4, DRIVER = 5;
     private static final String STEAM = "https://store.steampowered.com/app/1562700/";
     private static final String[] STEPS = {"Checking your game files", "Converting the game"};
     /** Rough share of the whole time of each step, for one bar from 0 to 1000. */
@@ -156,7 +156,12 @@ public final class LauncherActivity extends Activity {
         text("The game is ready.", 16, Color.WHITE);
         final long crash = lastCrash();
         MobileSettings set = settings();
-        vulkanCrash(set, crash);
+        DriverFile driver = new DriverFile(getFilesDir());
+        if (set.driver && !gameRuns() && (driver.failed() || crash > getPreferences(MODE_PRIVATE).getLong("driver", Long.MAX_VALUE))) {
+            set.driver = false; store(set); driver.good();
+            text("The game did not run well with your own graphics driver. It is switched off, and the game uses the driver of your phone again.", 15, 0xFFFFB4AB);
+        }
+        else vulkanCrash(set, crash);
         if (crash > 0 && crash == getPreferences(MODE_PRIVATE).getLong("vulkan", 0)) {
             text("The game crashed inside the Vulkan graphics driver of your phone. It now uses OpenGL ES instead, so just tap Play again. You can change this in the mobile settings.", 15, 0xFFFFD79B);
             if (crash > getPreferences(MODE_PRIVATE).getLong("crash", 0)) button("Make a report", false, new Runnable() { @Override public void run() { getPreferences(MODE_PRIVATE).edit().putLong("crash", crash).apply(); go(2); } });
@@ -177,7 +182,7 @@ public final class LauncherActivity extends Activity {
     private void vulkanCrash(MobileSettings set, long crash) {
         android.content.SharedPreferences p = getPreferences(MODE_PRIVATE);
         long before = p.getLong("vulkan", 0);
-        if (crash == 0 || crash == before || crash == p.getLong("seen", 0) || gameRuns() || set.graphics.equals("gles") || before > 0 && set.graphics.equals("vulkan")) return;
+        if (crash == 0 || crash == before || crash == p.getLong("seen", 0) || gameRuns() || set.driver || set.graphics.equals("gles") || before > 0 && set.graphics.equals("vulkan")) return;
         p.edit().putLong("seen", crash).apply(); // each crash is looked at once
         File dir = getExternalFilesDir(null);
         if (dir == null || !GameReport.vulkanDriverCrash(crashLog(), GameReport.head(new File(dir, "game.log"), 4000))) return;
@@ -213,6 +218,7 @@ public final class LauncherActivity extends Activity {
         choice("Graphics driver", new String[] {"Automatic", "Vulkan", "OpenGL ES"}, java.util.Arrays.asList(MobileSettings.GRAPHICS).indexOf(m.graphics),
                 "Try another one if the game crashes or looks wrong. Automatic takes Vulkan where the phone has it.",
                 new Pick() { @Override public void at(int i) { m.graphics = MobileSettings.GRAPHICS[i]; store(m); } });
+        if (snapdragon()) driverPart(m);
         choice("Resolution", new String[] {"Full", "1080p", "720p", "360p"}, index(MobileSettings.LINES, m.lines),
                 "Lower is faster. Text on the touch buttons gets coarser.",
                 new Pick() { @Override public void at(int i) { m.lines = MobileSettings.LINES[i]; store(m); } });
@@ -240,6 +246,31 @@ public final class LauncherActivity extends Activity {
 
 
 
+
+    /** Qualcomm phones only: the drivers people offer (Turnip) are made for Adreno graphics. */
+    private static boolean snapdragon() { return Build.HARDWARE.toLowerCase(java.util.Locale.ROOT).contains("qcom") || new File("/dev/kgsl-3d0").exists(); }
+
+    private void driverPart(final MobileSettings m) {
+        final DriverFile d = new DriverFile(getFilesDir());
+        final boolean have = d.library() != null;
+        if (have) choice("Your own Vulkan driver (experimental)", new String[] {"Off", "On"}, m.driver ? 1 : 0, "Chosen file: " + d.title() + ". When it is on, the choice above does not count. If the game crashes with it, the app switches it off again. Your saves are safe.",
+                new Pick() { @Override public void at(int i) { m.driver = i == 1; if (i == 1) { d.good(); getPreferences(MODE_PRIVATE).edit().putLong("driver", System.currentTimeMillis()).apply(); } store(m); } });
+        else {
+            text("Your own Vulkan driver (experimental)", 17, Color.WHITE);
+            text("For Snapdragon phones: use a Turnip driver, a zip file for Adreno. This is new and not tested on many phones. If the game crashes with it, the app goes back to the driver of your phone. Take drivers only from places you trust, because they run as part of the game.", 13, 0xFF909090);
+        }
+        button(have ? "Choose another driver file" : "Choose driver file", false, new Runnable() { @Override public void run() { files(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*"), DRIVER); } });
+        if (have) button("Remove the driver", false, new Runnable() { @Override public void run() { if (gameRuns()) { message("The game is still open. Save and close it first."); return; } d.remove(); m.driver = false; store(m); show(); } });
+    }
+
+    private void installDriver(Uri u) {
+        if (gameRuns()) { message("The game is still open. Save and close it first."); return; }
+        try (java.io.InputStream i = getContentResolver().openInputStream(u)) { new DriverFile(getFilesDir()).install(i, Build.VERSION.SDK_INT); }
+        catch (DriverFile.Wrong e) { message("This file cannot be used: " + e.getMessage() + ". It must be a zip file with a Turnip driver for Adreno."); return; }
+        catch (Exception e) { Log.e(TAG, "driver", e); message("The file could not be read."); return; }
+        show();
+        message("The driver is ready. Switch it on in this list.");
+    }
 
     // ---- gamepad buttons
 
@@ -445,6 +476,8 @@ public final class LauncherActivity extends Activity {
         s.append("Memory ").append(m.totalMem >> 20).append(" MB, free ").append(m.availMem >> 20).append(" MB\n");
         File dir = app.getExternalFilesDir(null);
         if (dir != null) s.append("Free space ").append(dir.getUsableSpace() >> 20).append(" MB\n");
+        String driver = new DriverFile(app.getFilesDir()).title();
+        if (driver != null) s.append("Own driver: ").append(driver).append("\n");
         GameReport r = new GameReport().part("SANABI port", s.toString()).part("How the game ended", exits(app));
         if (dir != null) r.files(dir);
         // Android lets an app read only its own lines here
@@ -533,6 +566,7 @@ public final class LauncherActivity extends Activity {
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == SAVE) { if (result == RESULT_OK && data != null && data.getData() != null) saveReport(data.getData()); return; }
+        if (request == DRIVER) { if (result == RESULT_OK && data != null && data.getData() != null) installDriver(data.getData()); return; }
         if (request == EXPORT || request == IMPORT) { if (result == RESULT_OK && data != null && data.getData() != null) { if (request == EXPORT) exportSaves(data.getData()); else importSaves(data.getData()); } return; }
         if (request != PICK || result != RESULT_OK || data == null || data.getData() == null || job != null) return;
         final Uri tree = data.getData();
@@ -569,7 +603,10 @@ public final class LauncherActivity extends Activity {
         try { ProgramFiles.prepare(new ProgramFiles.App() { @Override public java.io.InputStream open(String n) throws IOException { return getAssets().open(n); } }, getExternalFilesDir(null)); }
         catch (Exception e) { Log.e(TAG, "program files", e); message(getExternalFilesDir(null).getUsableSpace() < 64L << 20 ? "There is not enough free space on your phone." : "The app could not prepare its files."); return; }
         MobileSettings set = settings();
-        Intent game = new Intent().setClassName(this, "com.unity3d.player.UnityPlayerActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        DriverFile driver = new DriverFile(getFilesDir());
+        boolean own = set.driver && driver.library() != null;
+        if (own) try { driver.begin(); } catch (IOException e) { own = false; }
+        Intent game = new Intent().setClassName(this, own ? "local.sanabiport.launcher.GameActivity" : "com.unity3d.player.UnityPlayerActivity").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         String arguments = set.unityArguments();
         if (arguments != null) game.putExtra("unity", arguments);
         startActivity(game);
