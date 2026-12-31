@@ -52,7 +52,8 @@ public class PortInput : MonoBehaviour
 	};
 
 	// SLOW is only the DLC's gun: slow motion comes from holding the hook stick between aiming and firing.
-	private static bool Shown(int i) => (Pads[i].key != KeyCode.Mouse1 || Dlc && !PortControls.Flick) && (!PortControls.Touch(Pads[i].id, out PortControls.Place p) || !p.hidden);
+	// In a menu only the way back is left (PortMenu).
+	private static bool Shown(int i) => PortMenu.Page != null ? Pads[i].key == KeyCode.Escape && PortMenu.CanGoBack : (Pads[i].key != KeyCode.Mouse1 || Dlc && !PortControls.Flick) && (!PortControls.Touch(Pads[i].id, out PortControls.Place p) || !p.hidden);
 
 	// One finger: what it was put on stays its job until it is lifted.
 	private class Finger
@@ -60,7 +61,7 @@ public class PortInput : MonoBehaviour
 		public Vector2 start, at;
 		public int pad = -1, age, aimed;
 		// flick: a finger on the hook stick; fired: the hook is pressed; free: was outside all buttons since the hook holds
-		public bool stick, seen, flick, fired, free;
+		public bool stick, seen, flick, fired, free, menu;
 		// home: put down on the hook button itself; moved: has aimed; spent: its press has done something already
 		public bool home, moved, spent;
 		public float since, began;
@@ -453,8 +454,9 @@ public class PortInput : MonoBehaviour
 		{
 			Fingers[id] = f = new Finger { start = at };
 			f.pad = PadAt(at, 1.25f);
-			f.stick = f.pad < 0 && WalkSide(at) && !(playing && PortControls.Flick && (at - HookHome).magnitude < Screen.height * PortControls.StickSize);
-			f.flick = f.pad < 0 && !f.stick && playing && PortControls.Flick;
+			f.menu = f.pad < 0 && PortMenu.Page != null;
+			f.stick = f.pad < 0 && !f.menu && WalkSide(at) && !(playing && PortControls.Flick && (at - HookHome).magnitude < Screen.height * PortControls.StickSize);
+			f.flick = f.pad < 0 && !f.menu && !f.stick && playing && PortControls.Flick;
 			f.home = f.flick && (at - HookHome).magnitude < Screen.height * Mathf.Max(PortControls.StickSize, 0.1f) * 1.15f;
 			f.began = Time.unscaledTime;
 			f.spent = f.flick && latched;   // this press only lets go
@@ -462,6 +464,10 @@ public class PortInput : MonoBehaviour
 		}
 		f.at = at;
 		f.seen = true;
+		if (f.menu)
+		{
+			PortMenu.Put(id, at);
+		}
 	}
 
 	// The DLC's player has a sword (tap), a gun, a burst and healing on the same keys.
@@ -497,7 +503,14 @@ public class PortInput : MonoBehaviour
 		{
 			if (!Fingers[id].seen)
 			{
-				Lifted(Fingers[id]);
+				if (Fingers[id].menu)
+				{
+					PortMenu.Lift(id, Fingers[id].at);
+				}
+				else
+				{
+					Lifted(Fingers[id]);
+				}
 				Fingers.Remove(id);
 			}
 		}
@@ -528,6 +541,10 @@ public class PortInput : MonoBehaviour
 				{
 					now.Add(KeyCode.Mouse0);   // use and sword share a button, as on a gamepad
 				}
+			}
+			else if (f.menu || PortMenu.Page != null)
+			{
+				// PortMenu; a thumb that was on a stick when the menu opened does nothing
 			}
 			else if (f.flick && Dlc)
 			{
@@ -601,7 +618,7 @@ public class PortInput : MonoBehaviour
 		touchAim = walkAim = Vector2.zero;
 		if (Touching)
 		{
-			playing = Playing;
+			playing = PortMenu.Page == null && Playing;
 			Touches();
 			if (Fingers.Count > 0)
 			{
@@ -661,7 +678,7 @@ public class PortInput : MonoBehaviour
 				aiming |= f.fired;
 			}
 		}
-		if (Drawn("MOVE", out float a))
+		if (Drawn("MOVE", out float a) && PortMenu.Page == null)
 		{
 			Circle(false, c, k, 0.22f * a, Color.black);
 			Circle(true, c, k, 0.45f * a, Color.white);

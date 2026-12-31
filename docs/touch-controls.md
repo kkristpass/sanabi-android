@@ -15,3 +15,7 @@ Aiming for 0.22 seconds starts slow motion. The aim help is the game's own, as s
 In the DLC the hook becomes the gun, and the other buttons become sword, burst and heal.
 
 **Setup A** is for quick thumbs: push the hook button to fire at once. Choose it under **Controls** in the app. Every button can be moved, resized, faded or hidden under **Edit touch buttons**.
+
+## Menus
+
+Tap an entry to open it. Tap the right or left half of a value to change it, drag the sliders, and swipe up or down to move through a list. The pause button goes one step back.
